@@ -1,0 +1,25 @@
+<h1>My Todos</h1>
+<input type="text" id="task" placeholder="New task" />
+<button id="add">Add</button>
+<ul id="list">
+  <% todos.forEach(todo => { %>
+    <li data-id="<%= todo._id %>"><%= todo.task %> <button class="delete">Delete</button></li>
+  <% }) %>
+</ul>
+<a href="/logout">Logout</a>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $('#add').click(() => {
+    const task = $('#task').val();
+    $.post('/todos', { task }, (data) => {
+      $('#list').append(`<li data-id="${data._id}">${data.task} <button class="delete">Delete</button></li>`);
+      $('#task').val('');
+    });
+  });
+
+  $(document).on('click', '.delete', function() {
+    const li = $(this).parent();
+    $.post('/todos/delete', { id: li.data('id') }, () => li.remove());
+  });
+</script>
